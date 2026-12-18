@@ -1,0 +1,35 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam dpi 150
+skinparam backgroundColor white
+skinparam sequenceMessageAlign left
+title Server flowchart: ClientHandler reader thread
+start
+:send HELLO;
+while (readLine() != null?) is (line)
+  :lastSeen = now;
+  if (Message.decode ok?) then (no)
+    :ERROR|malformed message;\nlog warning;
+    if (20 bad messages in a row?) then (yes)
+      :BYE, disconnect;
+      stop
+    endif
+  else (yes)
+    if (logged in?) then (no)
+      if (REGISTER / LOGIN?) then (yes)
+        :check DB;\nLOGIN_OK or LOGIN_FAIL;
+      else (no)
+        :ERROR|please log in first;
+      endif
+    else (yes)
+      :Lobby.handle(command)\n(synchronized);
+    endif
+  endif
+endwhile (EOF / IOException)
+:disconnect(reason);
+:Lobby.disconnected():\nforfeit game, remove from list,\nbroadcast USERS;
+stop
+@enduml

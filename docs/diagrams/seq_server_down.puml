@@ -1,0 +1,31 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam dpi 150
+skinparam backgroundColor white
+skinparam sequenceMessageAlign left
+title 6. Server down (client must know) and reconnect
+actor User
+participant "Client" as C
+participant "Server" as S
+alt server is stopped normally (Ctrl+C)
+  S -> C : BYE|server shutting down
+  S -> S : close all sockets\n(running games are not counted)
+else server process crashes or network lost
+  C -> C : readLine() returns null,\nSocketException, or\nno data for 15 s (no PING)
+end
+C --> User : dialog "Connection lost: <reason>"\n[Reconnect] [Close]
+C --> User : login screen with Reconnect button
+User -> C : press Reconnect
+C -> S : TCP connect
+alt server still down
+  C --> User : "Cannot connect to host:port.\nIs the server running?"
+else server is back
+  S -> C : HELLO|1.0
+  C -> S : LOGIN|alice|pw  (saved in memory)
+  S -> C : LOGIN_OK|alice|...
+  C --> User : lobby, "Reconnected to the server."
+end
+@enduml

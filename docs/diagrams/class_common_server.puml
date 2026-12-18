@@ -1,0 +1,120 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam dpi 150
+skinparam backgroundColor white
+hide empty members
+skinparam classAttributeIconSize 0
+title Class diagram: common and server packages
+package common {
+  class Message {
+    -command : String
+    -args : List<String>
+    +encode() : String
+    +{static} decode(line) : Message
+    +arg(i) : String
+    +intArg(i) : int
+  }
+  class Protocol <<constants>> {
+    +DEFAULT_PORT = 5555
+    +PING_INTERVAL_MS = 5000
+    +HEARTBEAT_TIMEOUT_MS = 15000
+    +LOGIN, MOVE, CHAT, ...
+  }
+  class Board {
+    -cells : Mark[9]
+    -turn : Mark
+    +play(player, cell)
+    +winner() : Mark
+    +winningLine() : int[]
+    +isDraw() : boolean
+    +encode() : String
+  }
+  enum Mark {
+    X
+    O
+    EMPTY
+  }
+  class LineConnection {
+    +readLine() : String
+    +send(Message)
+    +close()
+  }
+  class ProtocolException
+  class IllegalMoveException
+  Board --> Mark
+}
+package server {
+  class ServerMain {
+    +main(args)
+  }
+  class GameServer {
+    -clients : Set<ClientHandler>
+    +start()
+    +stop()
+    ~heartbeatTick()
+  }
+  class ServerConfig
+  class ClientHandler {
+    -outbox : BlockingQueue<Message>
+    -lastSeen : long
+    -username : String
+    +run()
+    +send(Message)
+    +disconnect(reason)
+  }
+  class Lobby {
+    -online : Map<String, ClientHandler>
+    -invites : Set<String>
+    +login(h, name) : boolean
+    +chat(h, text)
+    +invite(h, target)
+    +accept(h, inviter)
+    +move(h, cell)
+    +disconnected(h, reason)
+  }
+  class GameRoom {
+    -playerX, playerO : ClientHandler
+    -board : Board
+    ~move(h, cell)
+    ~rematch(h, yes)
+    ~playerGone(h)
+  }
+  class Database
+  class UserDao {
+    +register(u, p) : boolean
+    +authenticate(u, p) : UserRecord
+    +leaderboard(n) : List<UserRecord>
+  }
+  class MatchDao {
+    +recordMatch(x, o, winner, reason, board)
+    +history(u, n) : List<MatchRecord>
+  }
+  class PasswordHasher <<utility>> {
+    +{static} hash(p, salt)
+    +{static} verify(p, salt, hash)
+  }
+  class UserRecord
+  class MatchRecord
+  ServerMain --> GameServer
+  GameServer --> ServerConfig
+  GameServer "1" *-- "*" ClientHandler
+  GameServer --> Lobby
+  GameServer --> Database
+  ClientHandler --> LineConnection
+  ClientHandler --> Lobby
+  Lobby "1" *-- "*" GameRoom
+  GameRoom --> Board
+  GameRoom "1" --> "2" ClientHandler
+  Lobby --> UserDao
+  Lobby --> MatchDao
+  UserDao --> Database
+  MatchDao --> Database
+  UserDao ..> PasswordHasher
+  UserDao ..> UserRecord
+  MatchDao ..> MatchRecord
+  ClientHandler ..> Message
+}
+@enduml

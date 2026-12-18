@@ -1,0 +1,28 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam dpi 150
+skinparam backgroundColor white
+skinparam sequenceMessageAlign left
+title 2. Lobby, online list and chat
+participant "Client A" as A
+participant "Server" as S
+participant "Client B" as B
+participant "Client C" as Cc
+A -> S : CHAT|hello \\p everyone\n(the '|' in the text is escaped)
+S -> A : CHAT_MSG|alice|hello | everyone
+S -> B : CHAT_MSG|alice|hello | everyone
+S -> Cc : CHAT_MSG|alice|hello | everyone
+== a player logs out or disconnects ==
+Cc -> S : LOGOUT
+S -> Cc : BYE|logged out
+S -> A : USERS|alice:LOBBY|bob:LOBBY
+S -> B : USERS|alice:LOBBY|bob:LOBBY
+S -> A : INFO|carol left
+S -> B : INFO|carol left
+== heartbeat (every 5 s) ==
+S -> A : PING
+A -> S : PONG
+@enduml

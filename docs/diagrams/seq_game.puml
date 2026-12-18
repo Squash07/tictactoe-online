@@ -1,0 +1,44 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam dpi 150
+skinparam backgroundColor white
+skinparam sequenceMessageAlign left
+title 4. One game until win or draw, then rematch
+participant "Client X\n(alice)" as A
+participant "Server\n(GameRoom + Board)" as S
+participant "Client O\n(bob)" as B
+database DB
+loop until the board has a line or is full
+  A -> S : MOVE|4
+  alt not X's turn, cell taken or out of range
+    S -> A : MOVE_FAIL|reason
+  else legal
+    S -> A : BOARD|....X....|O
+    S -> B : BOARD|....X....|O
+  end
+  B -> S : MOVE|0
+  S -> A : BOARD|O...X....|X
+  S -> B : BOARD|O...X....|X
+  B -> S : ROOM_CHAT|nice move
+  S -> A : ROOM_CHAT_MSG|bob|nice move
+  S -> B : ROOM_CHAT_MSG|bob|nice move
+end
+S -> A : GAME_OVER|WIN|LINE|3,4,5
+S -> B : GAME_OVER|LOSE|LINE|3,4,5
+note right of S : draw: GAME_OVER|DRAW|FULL|-
+S -> DB : INSERT matches,\nUPDATE wins/losses (one transaction)
+B -> S : REMATCH|YES
+S -> A : REMATCH_REQ|bob
+alt alice agrees
+  A -> S : REMATCH|YES
+  S -> A : GAME_START|1|bob|O   (marks swapped)
+  S -> B : GAME_START|1|alice|X
+else alice refuses or leaves
+  A -> S : REMATCH|NO  (or LEAVE_ROOM)
+  S -> A : ROOM_CLOSED|alice does not want a rematch
+  S -> B : ROOM_CLOSED|alice does not want a rematch
+end
+@enduml

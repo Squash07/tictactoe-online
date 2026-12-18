@@ -1,0 +1,35 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam dpi 150
+skinparam backgroundColor white
+hide circle
+skinparam linetype ortho
+title Database schema (SQLite)
+entity users {
+  * id : INTEGER <<PK>>
+  --
+  * username : TEXT <<UNIQUE, NOCASE>>
+  * password_hash : TEXT  (PBKDF2-SHA256)
+  * salt : TEXT
+  * wins : INTEGER
+  * losses : INTEGER
+  * draws : INTEGER
+  * created_at : TEXT
+}
+entity matches {
+  * id : INTEGER <<PK>>
+  --
+  * player_x : INTEGER <<FK users.id>>
+  * player_o : INTEGER <<FK users.id>>
+  winner : INTEGER <<FK users.id, NULL = draw>>
+  * end_reason : TEXT  (LINE, FULL, FORFEIT, LEFT)
+  * board : TEXT  (final board, 9 chars)
+  * played_at : TEXT
+}
+users ||--o{ matches : plays as X
+users ||--o{ matches : plays as O
+users |o--o{ matches : wins
+@enduml

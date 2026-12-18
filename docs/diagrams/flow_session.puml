@@ -1,0 +1,41 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam dpi 150
+skinparam backgroundColor white
+skinparam sequenceMessageAlign left
+title Protocol flowchart: one client session
+start
+:Client connects to server;
+:Server: HELLO;
+repeat
+  :Client: REGISTER or LOGIN;
+repeat while (LOGIN_OK?) is (no / LOGIN_FAIL)
+->yes;
+:Server: USERS to everyone;
+while (Client action in lobby?) is (CHAT / INVITE / invited)
+  if (Invitation accepted?) then (yes)
+    :Server: GAME_START, BOARD;
+    repeat
+      repeat
+        :Player on turn: MOVE;
+        if (Server: legal move?) then (no)
+          :MOVE_FAIL;
+        else (yes)
+          :BOARD to both;
+        endif
+      repeat while (Line or board full?) is (no)
+      ->yes;
+      :GAME_OVER (WIN / LOSE / DRAW),\nsave match in DB;
+    repeat while (Both send REMATCH|YES?) is (yes)
+    ->no;
+    :ROOM_CLOSED, back to lobby;
+  else (no / DECLINE)
+    :INVITE_DECLINED;
+  endif
+endwhile (LOGOUT)
+:Server: BYE, remove from online list;
+stop
+@enduml

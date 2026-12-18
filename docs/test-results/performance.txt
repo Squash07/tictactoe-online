@@ -1,0 +1,8 @@
+Performance results (2026-12-18T11:04:18, 4 CPU cores, Java 21.0.13.1)
+P6 server stopped -> client shows 'connection lost' after 4.5 ms
+P1 move round trip, 1 pair, 100 games: rtta: games=100 W=39 L=43 D=18 moves=385 rtt avg=0.11 ms p95=0.25 ms max=1.84 ms
+P1 move round trip, 1 pair, 100 games: rttb: games=100 W=43 L=39 D=18 moves=388 rtt avg=0.10 ms p95=0.20 ms max=1.82 ms
+P4 frozen client (socket open, no PONG) dropped by heartbeat after 20.0 s (timeout 15 s, check every 5 s)
+P5 crashed client (TCP reset) removed from the online list after 0.7 ms
+P3 200 clients registered + logged in by 32 threads in 2.1 s (about 96 logins per second incl. PBKDF2), one lobby chat reached all 200 clients in 137.5 ms, online list size 200
+P2 100 clients (50 pairs x 10 games) at once: 100/100 finished, total 1.9 s, mean of avg move rtt 8.91 ms, worst client p95 178.86 ms

@@ -1,0 +1,34 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam dpi 150
+skinparam backgroundColor white
+skinparam componentStyle rectangle
+title Architecture
+node "Player computer (1..n)" {
+  component "client.jar" as C {
+    [Swing GUI\nMainFrame, LoginPanel,\nLobbyPanel, GamePanel] as GUI
+    [ClientSession\n(protocol logic)] as CS
+    [ServerConnection\n(reader thread)] as SC
+  }
+}
+node "Server computer" {
+  component "server.jar" as S {
+    [GameServer\n(accept thread,\nheartbeat thread)] as GS
+    [ClientHandler x n\n(reader + writer thread)] as CH
+    [Lobby + GameRoom\n(one lock)] as LB
+    [UserDao / MatchDao] as DAO
+  }
+  database "SQLite\ntictactoe.db" as DB
+}
+GUI --> CS : user actions
+CS --> GUI : SessionListener events\n(invokeLater)
+CS --> SC
+SC <--> CH : TCP socket, port 5555\ntext lines COMMAND|arg|...
+GS --> CH : creates
+CH --> LB
+LB --> DAO
+DAO --> DB : JDBC\nPreparedStatement
+@enduml

@@ -1,0 +1,68 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam dpi 150
+skinparam backgroundColor white
+hide empty members
+skinparam classAttributeIconSize 0
+title Class diagram: client package
+interface ConnectionListener {
+  +onMessage(Message)
+  +onDisconnected(reason)
+}
+interface SessionListener {
+  +onLoginResult(ok, msg)
+  +onUsersChanged(users)
+  +onInvited(from)
+  +onGameStart(opponent, mark)
+  +onBoardChanged(board, myTurn)
+  +onGameOver(result, reason, line)
+  +onConnectionLost(reason)
+  ...
+}
+class ServerConnection {
+  +{static} connect(host, port, listener)
+  +send(Message) : boolean
+  +close(reason)
+  -readLoop()
+}
+class ClientSession {
+  -state : State
+  -board : Board
+  -myMark : Mark
+  +connect(host, port)
+  +login(u, p)
+  +chat(text)
+  +invite(user)
+  +move(cell) : boolean
+  +rematch(yes)
+  +logout()
+}
+class MainFrame
+class LoginPanel
+class LobbyPanel
+class GamePanel
+class TableDialog
+class OnlineUser
+class BotClient
+class ClientMain {
+  +main(args)
+}
+JFrame <|-- MainFrame
+ClientSession ..|> ConnectionListener
+MainFrame ..|> SessionListener
+BotClient ..|> SessionListener
+ClientSession --> ServerConnection
+ServerConnection --> ConnectionListener
+ClientSession --> "*" SessionListener
+ClientSession --> "*" OnlineUser
+MainFrame *-- LoginPanel
+MainFrame *-- LobbyPanel
+MainFrame *-- GamePanel
+MainFrame --> ClientSession
+LobbyPanel --> TableDialog
+BotClient --> ClientSession
+ClientMain --> MainFrame
+@enduml

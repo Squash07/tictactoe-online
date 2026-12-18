@@ -1,0 +1,26 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam dpi 150
+skinparam backgroundColor white
+skinparam sequenceMessageAlign left
+title Server threads
+rectangle "main" as M
+rectangle "accept thread\nServerSocket.accept()" as AT
+rectangle "heartbeat thread\n(every 5 s: PING,\ndrop if silent > 15 s)" as HB
+rectangle "client-N reader thread\n(one per client,\ncached thread pool)" as R
+rectangle "client-N-writer thread\n(takes from outbox queue)" as W
+rectangle "Lobby lock\n(one monitor for online list,\ninvites, rooms)" as L
+rectangle "Database monitor\n(one JDBC connection)" as D
+M --> AT : start
+M --> HB : schedule
+AT --> R : new ClientHandler
+R --> W : start
+R --> L : synchronized calls
+HB --> W : send(PING)
+L --> W : send() = queue.offer()\n(never blocks)
+L --> D : record match
+R --> D : register / login\n(hash outside lock)
+@enduml

@@ -1,0 +1,31 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam dpi 150
+skinparam backgroundColor white
+skinparam sequenceMessageAlign left
+title 5. Client down during a game (server must know)
+participant "Client A\n(alice)" as A
+participant "Server" as S
+participant "Client B\n(bob)" as B
+database DB
+A -> S : MOVE|4
+S -> B : BOARD|....X....|O
+destroy B
+note over B : bob's program crashes\nor his network is lost
+alt TCP connection reset / closed
+  S -> S : readLine() returns null or\nthrows SocketException
+else frozen client, socket still open
+  S -> B : PING (every 5 s)
+  S -> S : no data from bob for 15 s\n= heartbeat timeout
+end
+S -> S : ClientHandler.disconnect()\nLobby.disconnected(bob)
+S -> A : GAME_OVER|WIN|FORFEIT|-
+S -> DB : save match, alice wins
+S -> A : ROOM_CLOSED|bob disconnected
+S -> A : USERS|alice:LOBBY   (bob removed)
+S -> A : INFO|bob left
+S -> S : log: "disconnect bob@...: connection reset"
+@enduml

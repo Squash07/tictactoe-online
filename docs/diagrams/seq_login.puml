@@ -1,0 +1,37 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam dpi 150
+skinparam backgroundColor white
+skinparam sequenceMessageAlign left
+title 1. Connect, register and login
+actor User
+participant "Client" as C
+participant "Server" as S
+database DB
+User -> C : enter host, port,\nusername, password
+C -> S : TCP connect (timeout 5 s)
+alt server not reachable
+  C --> User : "Cannot connect to host:port.\nIs the server running?"
+else connected
+  S -> C : HELLO|1.0
+  opt new account
+    C -> S : REGISTER|alice|pw
+    S -> DB : INSERT users (salt, PBKDF2 hash)
+    S -> C : REGISTER_OK|alice  or  REGISTER_FAIL|reason
+  end
+  C -> S : LOGIN|alice|pw
+  S -> DB : SELECT user, verify hash
+  alt wrong password
+    S -> C : LOGIN_FAIL|wrong username or password
+  else account already online
+    S -> C : LOGIN_FAIL|this account is already logged in
+  else ok
+    S -> C : LOGIN_OK|alice|wins|losses|draws
+    S -> C : USERS|alice:LOBBY|bob:LOBBY  (to everyone)
+    C --> User : show lobby
+  end
+end
+@enduml

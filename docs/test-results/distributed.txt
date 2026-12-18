@@ -1,0 +1,33 @@
+working dir: <temp dir>
+== D1: 5 pairs of bot processes, 10 games each ==
+dinv1: games=10 W=6 L=3 D=1 moves=41 rtt avg=1.57 ms p95=5.06 ms max=5.93 ms
+dinv2: games=10 W=2 L=6 D=2 moves=38 rtt avg=1.82 ms p95=5.37 ms max=5.55 ms
+dinv3: games=10 W=4 L=5 D=1 moves=38 rtt avg=1.35 ms p95=4.59 ms max=5.24 ms
+dinv4: games=10 W=4 L=3 D=3 moves=43 rtt avg=2.08 ms p95=6.23 ms max=10.37 ms
+dinv5: games=10 W=4 L=3 D=3 moves=45 rtt avg=1.62 ms p95=4.99 ms max=7.99 ms
+dwait1: games=10 W=3 L=6 D=1 moves=40 rtt avg=1.77 ms p95=5.52 ms max=7.14 ms
+dwait2: games=10 W=6 L=2 D=2 moves=40 rtt avg=1.79 ms p95=4.27 ms max=6.48 ms
+dwait3: games=10 W=5 L=4 D=1 moves=39 rtt avg=1.36 ms p95=5.01 ms max=8.60 ms
+dwait4: games=10 W=3 L=4 D=3 moves=41 rtt avg=1.78 ms p95=5.83 ms max=7.89 ms
+dwait5: games=10 W=3 L=4 D=3 moves=44 rtt avg=2.10 ms p95=5.06 ms max=13.02 ms
+D1 processes failed: 0
+== D2: kill -9 one client process in the middle of a game ==
+scripts/distributed-test.sh: line 51: 12883 Killed                  bot victim - 1000 200 > victim.out 2>&1
+survivor exit code: 0
+survivor: games=3 W=3 L=0 D=0 moves=9 rtt avg=0.87 ms p95=1.24 ms max=1.24 ms
+2026-12-18 08:27:06.411 INFO [client-5] server.Lobby: room 6 created: survivor (X) vs victim (O)
+2026-12-18 08:27:09.931 INFO [client-5] server.ClientHandler: disconnect victim@/127.0.0.1:49780: connection closed by client
+2026-12-18 08:27:09.932 INFO [client-5] server.Lobby: room 6 closed
+2026-12-18 08:27:09.933 INFO [client-5] server.Lobby: victim left the lobby: disconnected (connection closed by client)
+== D3: stop the server while clients are connected ==
+client 1 exit code: 1
+client 2 exit code: 1
+waiter1: games=2 W=1 L=1 D=0 moves=8 rtt avg=0.95 ms p95=1.16 ms max=1.16 ms FAILURE=connection lost: Server: server shutting down. The current game was interrupted.
+waiter2: games=2 W=1 L=1 D=0 moves=9 rtt avg=0.96 ms p95=1.24 ms max=1.24 ms FAILURE=connection lost: Server: server shutting down. The current game was interrupted.
+== D4: client started while the server is down ==
+exit code: 1
+Cannot connect to localhost:7001. Is the server running?
+== server log (warnings) ==
+2026-12-18 08:27:10.044 WARNING [client-2] server.ClientHandler: bad message from survivor@/127.0.0.1:49770: you are not in a game room | line='MOVE|7'
+2026-12-18 08:27:10.045 WARNING [client-2] server.ClientHandler: bad message from survivor@/127.0.0.1:49770: you are not in a game room | line='REMATCH|YES'
+done, logs in <temp dir>

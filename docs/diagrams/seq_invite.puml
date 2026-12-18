@@ -1,0 +1,33 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam dpi 150
+skinparam backgroundColor white
+skinparam sequenceMessageAlign left
+title 3. Invite, accept or decline
+participant "Client A\n(alice)" as A
+participant "Server" as S
+participant "Client B\n(bob)" as B
+A -> S : INVITE|bob
+alt bob offline, already playing, or alice invites herself
+  S -> A : INVITE_FAIL|reason
+else ok
+  S -> B : INVITED|alice
+  S -> A : INVITE_SENT|bob
+  alt bob declines
+    B -> S : DECLINE|alice
+    S -> A : INVITE_DECLINED|bob
+  else bob accepts
+    B -> S : ACCEPT|alice
+    S -> S : create GameRoom\n(alice = X, bob = O)
+    S -> A : GAME_START|1|bob|X
+    S -> B : GAME_START|1|alice|O
+    S -> A : BOARD|.........|X
+    S -> B : BOARD|.........|X
+    S -> A : USERS|alice:PLAYING|bob:PLAYING
+    S -> B : USERS|alice:PLAYING|bob:PLAYING
+  end
+end
+@enduml
